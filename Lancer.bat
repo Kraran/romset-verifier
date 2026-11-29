@@ -5,7 +5,7 @@ title RomSet Verifier
 
 echo.
 echo  ========================================
-echo   RomSet Verifier 1.1.0-beta
+echo   RomSet Verifier 1.2.0
 echo  ========================================
 echo.
 

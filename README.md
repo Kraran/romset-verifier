@@ -1,12 +1,12 @@
 # RomSet Verifier
 
-**Version 1.1.0-beta**
+**Version 1.2.0**
 
 Local ROM set auditor for **RetroBat**, **Batocera** and **Recalbox** collections.
 
 Verify, repair and maintain No-Intro / Redump / MAME / FBNeo sets with a dark UI inspired by desktop ROM managers.
 
-> **Beta software.** Core scan & repair are usable daily; some tools (ZIP recompression, edge-case arcade sets) still need real-world feedback. Report issues on GitHub.
+> Core scan & repair are used daily; some tools (ZIP recompression, edge-case arcade sets) still benefit from real-world feedback. Report issues on GitHub. What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
@@ -35,6 +35,8 @@ Verify, repair and maintain No-Intro / Redump / MAME / FBNeo sets with a dark UI
 ---
 
 ## Quick start (Windows)
+
+**Easiest:** download `RomSet-Verifier-<version>-windows.zip` from [Releases](https://github.com/Kraran/romset-verifier/releases), unzip and double-click `RomSetVerifier.exe` (no Python needed). Or run from source:
 
 1. Install [Python 3](https://www.python.org/downloads/) — enable **Add python.exe to PATH**
 2. Copy this folder wherever you like
@@ -133,7 +135,7 @@ npm start
 
 ## Contributing
 
-This is a **beta**. Useful contributions:
+Useful contributions:
 
 - Bug reports with **DAT type**, **log snippet** (`repair.log` if relevant), and steps to reproduce
 - i18n fixes / missing keys

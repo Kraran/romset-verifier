@@ -1,0 +1,73 @@
+name: Release (Windows .exe)
+
+# Publier une release sur GitHub (tag vX.Y.Z) déclenche ce workflow :
+# tests, construction de RomSetVerifier.exe (PyInstaller) sur Windows,
+# puis ajout de RomSet-Verifier-<version>-windows.zip à la release.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag de la release à compléter (ex. v1.2.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install -r requirements.txt pytest
+      - run: python -m pytest -q tests
+
+  windows-exe:
+    needs: tests
+    runs-on: windows-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Dépendances
+        run: python -m pip install -r requirements.txt pyinstaller
+      - name: Version du tag = version de l'application
+        shell: pwsh
+        run: |
+          $v = $env:TAG.TrimStart('v')
+          $app = Select-String -Path rom_verifier.py -Pattern '^APP_VERSION = "(.+)"' | ForEach-Object { $_.Matches[0].Groups[1].Value }
+          if ($app -ne $v) { throw "Le tag $env:TAG ne correspond pas à APP_VERSION ($app)" }
+      - name: PyInstaller
+        run: python -m PyInstaller --noconfirm RomSetVerifier.spec
+      - name: Test de démarrage (le serveur répond)
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath dist\RomSetVerifier.exe -ArgumentList '--port','8765','--no-open' -PassThru -WindowStyle Hidden
+          $ok = $false
+          for ($i = 0; $i -lt 30 -and -not $ok; $i++) {
+            Start-Sleep -Seconds 2
+            try { $r = Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8765/ ; $ok = $r.StatusCode -eq 200 } catch {}
+          }
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          if (-not $ok) { throw "RomSetVerifier.exe ne répond pas sur http://127.0.0.1:8765/" }
+      - name: Archive et ajout à la release
+        shell: pwsh
+        run: |
+          $v = $env:TAG.TrimStart('v')
+          $zip = "RomSet-Verifier-$v-windows.zip"
+          Compress-Archive -Path dist\RomSetVerifier.exe, README.md, CHANGELOG.md, LICENSE, THIRD_PARTY_NOTICES.md -DestinationPath $zip
+          gh release upload $env:TAG $zip --clobber --repo $env:GITHUB_REPOSITORY
