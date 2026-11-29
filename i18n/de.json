@@ -1,6 +1,6 @@
 {
   "app.title": "RomSet Verifier",
-  "app.version": "v1.1.0-beta",
+  "app.version": "v1.2.0",
   "header.dat": "DAT",
   "header.roms": "ROMs",
   "header.browse": "Durchsuchen…",

@@ -54,7 +54,7 @@ def _asset(*parts: str) -> Path:
     """Fichier livré avec l'app (_ui.html, i18n, icônes)."""
     return BUNDLE_DIR.joinpath(*parts)
 
-APP_VERSION = "1.1.0-beta"
+APP_VERSION = "1.2.0"
 APP_NAME = "RomSet Verifier"
 # Dernière version MAME connue hors ligne (la liste en ligne via l'API GitHub la complète)
 MAME_LATEST_KNOWN = 289
@@ -8301,9 +8301,11 @@ def main():
     parser.add_argument("--open", action="store_true", help="Ouvre la fenêtre application au démarrage")
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument("--no-app", action="store_true", help="Forcer le navigateur normal (avec barres)")
+    parser.add_argument("--no-open", action="store_true",
+                        help="N'ouvrir aucune fenêtre, même depuis l'exe (serveur seul : tests, accès distant)")
     args = parser.parse_args()
     # Double-clic sur l'exe → ouvrir la fenêtre automatiquement
-    if getattr(sys, "frozen", False):
+    if getattr(sys, "frozen", False) and not args.no_open:
         args.open = True
 
     ensure_folders()
